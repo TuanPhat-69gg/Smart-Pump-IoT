@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Smart Pump Mobile</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --line: #e2e8f0; --primary: #1878f3; --green: #0b9a70; --red: #dc2626; --orange: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.5; padding-bottom: 28px;
+    }
+    .wrap { max-width: 480px; margin: auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05);
+    }
+    .brand-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(135deg, #101e31, #1c4772); color: #fff;
+    }
+    .brand-bar h1 { margin: 0; font-size: 16px; letter-spacing: .3px; }
+    .brand-bar small { display: block; font-size: 11px; color: #b7cce3; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-blue { background: #eaf3ff; color: #1565d8; }
+    .b-green { background: #e4f7ef; color: #0b8e66; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-orange { background: #fef3c7; color: #b45309; }
+    .b-gray { background: #eef2f6; color: #475569; }
+    h2 { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 15px; margin-bottom: 12px; background: #fff; color: var(--ink);
+    }
+    .btn {
+      width: 100%; border: 0; border-radius: 11px; padding: 12px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #334155; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .water-num { font-size: 46px; font-weight: 800; color: var(--primary); line-height: 1.1; margin: 6px 0; }
+    .progress { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width .35s ease; }
+    .progress-fill.danger { background: var(--red); }
+    .row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .row span { color: var(--muted); }
+    .row strong { text-align: right; max-width: 65%; overflow-wrap: anywhere; }
+    .alert-item {
+      padding: 10px 12px; border-radius: 11px; border: 1px solid #e2e8f0;
+      background: #f8fafc; margin-bottom: 8px;
+    }
+    .alert-item.CRITICAL { background: #fef2f2; border-color: #fecaca; }
+    .alert-item.WARNING { background: #fffbeb; border-color: #fde68a; }
+    .alert-item .t { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+    .alert-item .b { font-size: 12px; color: #334155; }
+    .alert-item .tm { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .hidden { display: none !important; }
+    .msg-box { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+    .msg-err { background: #fee2e2; color: #991b1b; }
+    .msg-ok { background: #dcfce7; color: #166534; }
+    .top-actions { display: flex; gap: 6px; }
+    .btn-ghost {
+      background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand-bar">
+      <div>
+        <h1>SMART PUMP MOBILE</h1>
+        <small id="subHeader">Giám sát &amp; Cảnh báo tức thời</small>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="serverCfgBtn" class="btn-ghost hidden" onclick="openNativeServerSettings()">⚙ IP</button>
+        <button type="button" id="logoutBtn" class="btn-ghost hidden" onclick="doLogout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div id="toastBox" class="msg-box hidden"></div>
+
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <section id="loginCard" class="card">
+      <h2>Đăng nhập tài khoản</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:#64748b;">
+        Sử dụng tài khoản <strong>Quản lý</strong> hoặc <strong>Cư dân</strong> đã tạo trên hệ thống Web để tự động bật Push Notification.
+      </p>
+      <label for="uInput">Tên đăng nhập</label>
+      <input id="uInput" type="text" placeholder="Ví dụ: admin hoặc resident01" autocomplete="username">
+      <label for="pInput">Mật khẩu</label>
+      <input id="pInput" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      <button type="button" class="btn btn-primary" onclick="doLogin()">Đăng nhập &amp; Bật thông báo</button>
+    </section>
+
+    <!-- MÀN HÌNH CHÍNH SAU ĐĂNG NHẬP -->
+    <div id="appBody" class="hidden">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:#64748b;letter-spacing:.5px;">MỰC NƯỚC TẦNG HẦM</span>
+          <span id="waterBadge" class="badge b-gray">CHƯA CÓ DỮ LIỆU</span>
+        </div>
+        <div class="water-num"><span id="waterVal">—</span><small style="font-size:20px;">%</small></div>
+        <div class="progress"><div id="waterBar" class="progress-fill"></div></div>
+        <div id="waterDetail" style="font-size:12px;color:#64748b;">Đang tải dữ liệu...</div>
+        <div style="margin-top:12px;" class="grid-2">
+          <div style="padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+            <div style="font-size:11px;color:#64748b;">Thời tiết</div>
+            <strong id="weatherVal" style="font-size:15px;">—</strong>
+          </div>
+          <div style="padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+            <div style="font-size:11px;color:#64748b;">Máy bơm</div>
+            <strong id="pumpVal" style="font-size:15px;">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- THÔNG BÁO ĐẨY -->
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 style="margin:0;">Thông báo đẩy (Push)</h2>
+          <span id="pushModeBadge" class="badge b-green">Đang bật</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:12px;color:#64748b;">
+          Khi tầng hầm ngập hoặc có sự cố, điện thoại sẽ tự động rung, phát chuông báo động và hiện banner cảnh báo.
+        </p>
+        <button type="button" class="btn btn-orange" onclick="sendTestPush()">🔔 Gửi thử thông báo đẩy (Rung &amp; Chuông)</button>
+      </section>
+
+      <!-- KHU VỰC QUẢN LÝ (CHỈ MANAGER) -->
+      <section id="managerControls" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">Điều khiển bơm khẩn cấp</h2>
+          <span class="badge b-blue">QUẢN LÝ</span>
+        </div>
+        <div class="grid-3">
+          <button type="button" class="btn btn-green" style="padding:11px 6px;font-size:12px;" onclick="sendCmd('FORCE_START')">▶ Ép bật</button>
+          <button type="button" class="btn btn-red" style="padding:11px 6px;font-size:12px;" onclick="sendCmd('FORCE_STOP')">■ Dừng</button>
+          <button type="button" class="btn btn-gray" style="padding:11px 6px;font-size:12px;" onclick="sendCmd('AUTO')">↻ AUTO</button>
+        </div>
+      </section>
+
+      <!-- KEEP-ALIVE (CHỈ MANAGER) -->
+      <section id="keepAliveCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 style="margin:0;">Kết nối thiết bị (Keep-Alive)</h2>
+          <span class="badge b-blue">QUẢN LÝ</span>
+        </div>
+        <div class="row"><span>MQTT Broker</span><span id="kaBroker" class="badge b-gray">—</span></div>
+        <div class="row"><span>Thiết bị ESP32</span><span id="kaEsp" class="badge b-gray">—</span></div>
+        <div class="row"><span>Last Seen</span><strong id="kaLastSeen">—</strong></div>
+      </section>
+
+      <!-- CHI TIẾT CẢM BIẾN -->
+      <section class="card">
+        <h2>Trạng thái cảm biến</h2>
+        <div class="row"><span>Chi tiết</span><strong id="sensorVal">—</strong></div>
+        <div class="row"><span>Cảnh báo gần nhất</span><strong id="alertVal">—</strong></div>
+        <div class="row"><span>Cập nhật lúc</span><strong id="updatedVal">—</strong></div>
+      </section>
+
+      <!-- CẢNH BÁO GẦN ĐÂY -->
+      <section class="card">
+        <h2>Thông báo đẩy gần đây</h2>
+        <div id="alertsList"><div style="font-size:12px;color:#64748b;">Chưa có thông báo nào.</div></div>
+      </section>
+
+      <!-- LỊCH SỬ BƠM -->
+      <section class="card">
+        <h2>Lịch sử bơm gần đây</h2>
+        <div id="eventsList"><div style="font-size:12px;color:#64748b;">Chưa có dữ liệu.</div></div>
+      </section>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const TOKEN_KEY = 'smartpump_mobile_token';
+  let authToken = localStorage.getItem(TOKEN_KEY) || '';
+  let pollTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const inAndroidApp = () => typeof window.SmartPumpAndroid !== 'undefined';
+
+  if (inAndroidApp()) {
+    $('serverCfgBtn').classList.remove('hidden');
+  }
+
+  function showToast(text, isError = false) {
+    const box = $('toastBox');
+    box.textContent = text;
+    box.className = 'msg-box ' + (isError ? 'msg-err' : 'msg-ok');
+    box.classList.remove('hidden');
+    clearTimeout(box._t);
+    box._t = setTimeout(() => box.classList.add('hidden'), 3500);
+  }
+
+  function authHeaders() {
+    const h = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
+    if (authToken) h['Authorization'] = 'Bearer ' + authToken;
+    return h;
+  }
+
+  window.openNativeServerSettings = () => {
+    if (inAndroidApp() && window.SmartPumpAndroid.openServerSettings) {
+      window.SmartPumpAndroid.openServerSettings();
+    }
+  };
+
+  window.doLogin = async () => {
+    const username = $('uInput').value.trim();
+    const password = $('pInput').value;
+    if (!username || !password) return showToast('Vui lòng nhập tên đăng nhập và mật khẩu.', true);
+    try {
+      const res = await fetch('/api/mobile/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, device_name: inAndroidApp() ? 'SmartPump Android APK' : 'Mobile Browser' })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return showToast(data.message || 'Đăng nhập thất bại.', true);
+      }
+      authToken = data.token;
+      localStorage.setItem(TOKEN_KEY, authToken);
+      if (inAndroidApp() && window.SmartPumpAndroid.onLoginSuccess) {
+        window.SmartPumpAndroid.onLoginSuccess(authToken, data.username, data.role, Number(data.latest_alert_id || 0));
+      }
+      showToast('Đăng nhập thành công! Đã bật nhận thông báo đẩy.');
+      enterApp();
+    } catch (e) {
+      showToast('Không kết nối được tới máy chủ Flask.', true);
+    }
+  };
+
+  window.doLogout = async () => {
+    try {
+      await fetch('/api/mobile/logout', { method: 'POST', headers: authHeaders() });
+    } catch (_) {}
+    authToken = '';
+    localStorage.removeItem(TOKEN_KEY);
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (inAndroidApp() && window.SmartPumpAndroid.onLogout) {
+      window.SmartPumpAndroid.onLogout();
+    }
+    $('appBody').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+    $('subHeader').textContent = 'Giám sát & Cảnh báo tức thời';
+  };
+
+  window.sendCmd = async (action) => {
+    if (action === 'FORCE_STOP' && !confirm('Xác nhận gửi lệnh dừng bơm thủ công?')) return;
+    try {
+      const res = await fetch('/api/mobile/control', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ action })
+      });
+      const data = await res.json();
+      showToast(data.message || (data.success ? 'Đã gửi lệnh.' : 'Thất bại.'), !data.success);
+      refreshData();
+    } catch (e) {
+      showToast('Lỗi kết nối khi gửi lệnh.', true);
+    }
+  };
+
+  window.sendTestPush = async () => {
+    try {
+      const res = await fetch('/api/mobile/test-alert', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (data.success) {
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        showToast(inAndroidApp()
+          ? 'Đã gửi thông báo thử! Banner + chuông sẽ nổ trong vài giây.'
+          : 'Đã ghi thông báo thử lên máy chủ (cài SmartPump.apk để nhận rung/chuông nền).');
+        refreshData();
+      } else {
+        showToast(data.message || 'Không gửi được thông báo thử.', true);
+      }
+    } catch (e) {
+      showToast('Lỗi kết nối tới máy chủ.', true);
+    }
+  };
+
+  async function refreshData() {
+    try {
+      const res = await fetch('/api/mobile/overview', { headers: authHeaders(), cache: 'no-store' });
+      if (res.status === 401) {
+        $('appBody').classList.add('hidden');
+        $('logoutBtn').classList.add('hidden');
+        $('loginCard').classList.remove('hidden');
+        return;
+      }
+      const d = await res.json();
+      $('loginCard').classList.add('hidden');
+      $('appBody').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+
+      const roleVi = d.user.role === 'MANAGER' ? 'Quản lý' : 'Cư dân';
+      $('subHeader').textContent = `${d.user.username} · ${roleVi}`;
+      $('pushModeBadge').textContent = inAndroidApp() ? 'APK nền đang bật' : 'Web Mobile';
+
+      const lvl = d.water_level;
+      $('waterVal').textContent = lvl !== null && lvl !== undefined ? Math.round(lvl) : '—';
+      const pct = lvl !== null && lvl !== undefined ? Math.max(0, Math.min(100, Number(lvl))) : 0;
+      $('waterBar').style.width = pct + '%';
+      $('waterBar').classList.toggle('danger', d.pump_status === 'ON');
+      $('waterBadge').textContent = d.water_status?.label || 'CHƯA CÓ DỮ LIỆU';
+      $('waterBadge').className = 'badge ' + (d.pump_status === 'ON' ? 'b-red' : 'b-blue');
+      $('waterDetail').textContent = d.water_status?.detail || '';
+
+      $('weatherVal').textContent = d.weather || '—';
+      $('pumpVal').textContent = d.pump_status === 'ON' ? 'ĐANG CHẠY' : (d.pump_status === 'OFF' ? 'ĐANG TẮT' : '—');
+      $('sensorVal').textContent = d.sensor_health || 'Chưa có dữ liệu';
+      $('alertVal').textContent = d.alert || 'Không có cảnh báo';
+      $('updatedVal').textContent = d.updated_at || '—';
+
+      const isMgr = d.user.role === 'MANAGER';
+      $('managerControls').classList.toggle('hidden', !isMgr);
+      $('keepAliveCard').classList.toggle('hidden', !isMgr || !d.keep_alive);
+      if (isMgr && d.keep_alive) {
+        const ka = d.keep_alive;
+        $('kaBroker').textContent = ka.broker_label;
+        $('kaBroker').className = 'badge ' + (ka.broker_online ? 'b-green' : 'b-red');
+        $('kaEsp').textContent = ka.esp32_label;
+        $('kaEsp').className = 'badge ' + (ka.esp32_online ? 'b-green' : 'b-red');
+        $('kaLastSeen').textContent = `${ka.last_seen} (${ka.last_seen_ago})`;
+      }
+
+      const al = $('alertsList');
+      if (Array.isArray(d.recent_alerts) && d.recent_alerts.length > 0) {
+        al.innerHTML = d.recent_alerts.map(a => `
+          <div class="alert-item ${a.severity}">
+            <div class="t">${escapeHtml(a.title)}</div>
+            <div class="b">${escapeHtml(a.body)}</div>
+            <div class="tm">${escapeHtml(a.time)}</div>
+          </div>`).join('');
+      } else {
+        al.innerHTML = '<div style="font-size:12px;color:#64748b;">Chưa có thông báo đẩy nào.</div>';
+      }
+
+      const ev = $('eventsList');
+      if (Array.isArray(d.recent_events) && d.recent_events.length > 0) {
+        ev.innerHTML = d.recent_events.map(e => `
+          <div class="row">
+            <span>${escapeHtml(e.started_at)} → ${escapeHtml(e.ended_at)}<br><small>${escapeHtml(e.reason)} · ${escapeHtml(e.mode)}</small></span>
+            <strong>${escapeHtml(e.duration)}</strong>
+          </div>`).join('');
+      } else {
+        ev.innerHTML = '<div style="font-size:12px;color:#64748b;">Chưa ghi nhận phiên bơm nào.</div>';
+      }
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function enterApp() {
+    refreshData();
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(refreshData, 4000);
+  }
+
+  // Tự thử vào nếu đã đăng nhập session hoặc có token lưu sẵn
+  enterApp();
+})();
+</script>
+</body>
+</html>

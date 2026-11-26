@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trạm bơm thông minh{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% if current_user %}
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">≈</span><div><strong>SMART PUMP</strong><small>Quản lý trạm bơm</small></div></div>
+    <div class="user-box"><div class="avatar">{{ current_user.username[:1]|upper }}</div><div><strong>{{ current_user.username }}</strong><small>{{ 'Quản lý' if current_user.role == 'MANAGER' else 'Cư dân' }}</small></div></div>
+    <nav>
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">▦ &nbsp; Tổng quan</a>
+      <a class="{% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}">◷ &nbsp; Lịch sử hệ thống</a>
+      <a class="{% if request.endpoint == 'weather_page' %}active{% endif %}" href="{{ url_for('weather_page') }}"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.2 12.1h7.1a2.5 2.5 0 0 0 .2-5 3.6 3.6 0 0 0-6.9-.7 2.9 2.9 0 0 0-.4 5.7Z"/></svg> &nbsp; Dự báo thời tiết</a>
+      {% if current_user.role == 'MANAGER' %}
+      <div class="nav-label">QUẢN TRỊ</div>
+      <a class="{% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}">⚙ &nbsp; Ngưỡng & Failsafe</a>
+      <a class="{% if request.endpoint == 'email_settings' %}active{% endif %}" href="{{ url_for('email_settings') }}">✉ &nbsp; Cảnh báo Gmail</a>
+      <a class="{% if request.endpoint in ['users','toggle_user'] %}active{% endif %}" href="{{ url_for('users') }}">♙ &nbsp; Tài khoản</a>
+      <a class="{% if request.endpoint == 'activity' %}active{% endif %}" href="{{ url_for('activity') }}">☷ &nbsp; Nhật ký quản trị</a>
+      {% endif %}
+    </nav>
+    <form class="logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout-btn">↪ &nbsp; Đăng xuất</button></form>
+  </aside>
+  {% endif %}
+  <main class="main {% if not current_user %}main-guest{% endif %}">
+    {% if current_user %}<header class="topbar"><div><div class="eyebrow">HỆ THỐNG GIÁM SÁT IOT</div><h1>{% block page_heading %}Trạm bơm thông minh{% endblock %}</h1></div><div class="topbar-right"><button type="button" class="apk-download-btn" id="openApkModalBtn">📱 Tải App Android (.APK)</button><div class="top-status"><span class="status-dot"></span> Web localhost</div></div></header>{% endif %}
+    <div class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  {% if current_user %}
+  <div id="apkModal" class="apk-modal-backdrop" hidden>
+    <div class="apk-modal-card" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle">
+      <div class="apk-modal-head">
+        <div>
+          <h2 id="apkModalTitle">Ứng dụng Android Smart Pump</h2>
+          <p>Nhận Push Notification (rung, chuông, banner màn hình khóa) trực tiếp qua mạng Wi-Fi nội bộ.</p>
+        </div>
+        <button type="button" class="apk-modal-close" id="closeApkModalBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="apk-modal-body">
+        <div class="apk-qr-box">
+          <img id="apkQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&amp;data={{ apk_download_url|urlencode }}" alt="Mã QR tải SmartPump.apk" width="168" height="168">
+          <small>Quét bằng camera điện thoại (cùng Wi-Fi) để tải file cài đặt</small>
+        </div>
+        <div class="apk-info-col">
+          <div class="apk-status-line">
+            <span>Trạng thái tệp cài đặt:</span>
+            <span class="status-pill {{ 'pill-green' if apk_ready else 'pill-orange' }}">{{ 'Sẵn sàng tải xuống' if apk_ready else 'Chưa có tệp SmartPump.apk' }}</span>
+          </div>
+          <div class="apk-url-box">
+            <label>Địa chỉ máy chủ nhập vào App (LAN):</label>
+            <div class="apk-url-row">
+              <input type="text" id="lanServerUrlInput" value="{{ lan_base_url }}" readonly>
+              <button type="button" class="btn btn-secondary btn-small" id="copyLanUrlBtn">Chép</button>
+            </div>
+          </div>
+          <div class="apk-modal-actions">
+            <a class="btn btn-primary" href="{{ url_for('download_apk') }}">⬇ Tải xuống {{ apk_filename }}</a>
+            <a class="btn btn-secondary" href="{{ url_for('mobile_app') }}" target="_blank">Xem giao diện Mobile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const modal = document.getElementById('apkModal');
+    const openBtn = document.getElementById('openApkModalBtn');
+    const closeBtn = document.getElementById('closeApkModalBtn');
+    const copyBtn = document.getElementById('copyLanUrlBtn');
+    const urlInput = document.getElementById('lanServerUrlInput');
+    if (!modal || !openBtn) return;
+    const hide = () => { modal.hidden = true; };
+    openBtn.addEventListener('click', () => { modal.hidden = false; });
+    if (closeBtn) closeBtn.addEventListener('click', hide);
+    modal.addEventListener('click', e => { if (e.target === modal) hide(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) hide(); });
+    if (copyBtn && urlInput) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(urlInput.value);
+          copyBtn.textContent = 'Đã chép';
+          setTimeout(() => { copyBtn.textContent = 'Chép'; }, 1500);
+        } catch (err) {
+          urlInput.select();
+          document.execCommand('copy');
+        }
+      });
+    }
+  })();
+  </script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "author": "IoT Project Team",
+  "editor": "wokwi",
+
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonic1",
+      "top": -150,
+      "left": -250,
+      "attrs": {
+        "distance": "400"
+      }
+    },
+
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonic2",
+      "top": -50,
+      "left": -250,
+      "attrs": {
+        "distance": "400"
+      }
+    },
+
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonic3",
+      "top": 50,
+      "left": -250,
+      "attrs": {
+        "distance": "400"
+      }
+    },
+
+    {
+      "type": "wokwi-potentiometer",
+      "id": "rain_sensor",
+      "top": 200.3,
+      "left": -201.8,
+      "attrs": {}
+    },
+
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay",
+      "top": -100,
+      "left": 250,
+      "attrs": {}
+    },
+
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 50,
+      "left": 280,
+      "attrs": {}
+    },
+
+    {
+      "type": "wokwi-led",
+      "id": "led_red",
+      "top": 150,
+      "left": 250,
+      "attrs": {
+        "color": "red"
+      }
+    },
+
+    {
+      "type": "wokwi-led",
+      "id": "led_green",
+      "top": 150,
+      "left": 300,
+      "attrs": {
+        "color": "green"
+      }
+    },
+
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 190,
+      "left": 240,
+      "attrs": {
+        "value": "220"
+      }
+    },
+
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 190,
+      "left": 290,
+      "attrs": {
+        "value": "220"
+      }
+    },
+
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_manual",
+      "top": 250,
+      "left": 100,
+      "attrs": {
+        "color": "blue"
+      }
+    }
+  ],
+
+  "connections": [
+    [
+      "esp:3V3",
+      "sonic1:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "sonic1:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:5",
+      "sonic1:TRIG",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:18",
+      "sonic1:ECHO",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:3V3",
+      "sonic2:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "sonic2:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:19",
+      "sonic2:TRIG",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:21",
+      "sonic2:ECHO",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:3V3",
+      "sonic3:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "sonic3:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:22",
+      "sonic3:TRIG",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:23",
+      "sonic3:ECHO",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:3V3",
+      "rain_sensor:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "rain_sensor:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:34",
+      "rain_sensor:SIG",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:5V",
+      "relay:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "relay:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:25",
+      "relay:IN",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:26",
+      "buzzer:2",
+      "purple",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "buzzer:1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:27",
+      "led_red:A",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_red:C",
+      "r1:1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r1:2",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:14",
+      "led_green:A",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "led_green:C",
+      "r2:1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r2:2",
+      "esp:GND.2",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+
+    [
+      "esp:32",
+      "btn_manual:1.l",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "btn_manual:2.l",
+      "black",
+      [
+        "v0"
+      ]
+    ]
+  ],
+
+  "serialMonitor": {
+    "display": "always",
+    "collapse": false
+  },
+
+  "dependencies": {}
+}

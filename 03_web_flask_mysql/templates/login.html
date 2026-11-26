@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Đăng nhập · Smart Pump{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <div class="login-art">
+    <div class="login-mark">≈</div>
+    <div class="eyebrow">SMART PUMP SYSTEM</div>
+    <h1>Giám sát thông minh.<br>Vận hành an toàn.</h1>
+    <p>Quản lý dữ liệu, theo dõi lịch sử và cảnh báo trạm bơm tập trung, tức thì.</p>
+  </div>
+  
+  <div class="login-panel">
+    <div class="login-heading">
+      <span class="mini-icon">⌁</span>
+      <h2>Đăng nhập hệ thống</h2>
+      <p>Nhập tài khoản đã được cấp.</p>
+    </div>
+    
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Tên đăng nhập
+        <input name="username" autocomplete="username" required autofocus placeholder="Nhập tên đăng nhập">
+      </label>
+      <label>Mật khẩu
+        <input type="password" name="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+      </label>
+      <button class="btn btn-primary full" type="submit">Đăng nhập <span>→</span></button>
+    </form>
+    
+    <div class="login-note">Chưa có tài khoản? Nhờ Manager cấp tài khoản cho bạn.</div>
+  </div>
+</div>
+{% endblock %}

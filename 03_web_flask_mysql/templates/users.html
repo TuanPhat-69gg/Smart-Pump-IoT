@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Tài khoản · Smart Pump{% endblock %}
+{% block page_heading %}Quản lý tài khoản{% endblock %}
+{% block content %}
+<p class="subheading">Tạo tài khoản, quản lý quyền truy cập, đặt lại mật khẩu hoặc xóa tài khoản không còn sử dụng.</p>
+<div class="settings-layout">
+  <section class="panel settings-panel">
+    <div class="panel-heading"><div><h2>Tạo tài khoản mới</h2><p>Mật khẩu được băm trước khi lưu vào hệ thống.</p></div></div>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Tên đăng nhập<input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required placeholder="vd: resident01" autocomplete="off"></label>
+      <label>Mật khẩu ban đầu<input type="password" name="password" minlength="8" required placeholder="Ít nhất 8 ký tự" autocomplete="new-password"></label>
+      <label>Email (không bắt buộc)<input type="email" name="email" placeholder="user@example.com"></label>
+      <label>Vai trò<select name="role"><option value="RESIDENT">RESIDENT — chỉ xem</option><option value="MANAGER">MANAGER — quản trị</option></select></label>
+      <button class="btn btn-primary" type="submit">＋ Tạo tài khoản</button>
+    </form>
+  </section>
+  <section class="panel info-panel">
+    <h2>Quyền theo vai trò</h2>
+    <div class="role-card"><strong>RESIDENT — Cư dân</strong><p>Xem Dashboard, trạng thái trạm bơm và lịch sử; không điều khiển bơm hoặc thay đổi cấu hình.</p></div>
+    <div class="role-card manager-role"><strong>MANAGER — Quản lý</strong><p>Điều khiển thủ công, chỉnh ngưỡng/Failsafe, quản lý tài khoản và cấu hình cảnh báo Gmail.</p></div>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Tài khoản hiện có</h2><p>Không thể xóa tài khoản đang đăng nhập hoặc xóa Manager cuối cùng đang hoạt động.</p></div></div>
+  <div class="table-wrap"><table class="user-management-table">
+    <thead><tr><th>ID</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Email</th><th>Trạng thái</th><th>Tạo lúc</th><th>Thao tác</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td><strong>{{ u.username }}</strong>{% if u.id == current_user.id %}<div class="user-self-note">Tài khoản đang đăng nhập</div>{% endif %}</td>
+        <td><span class="status-pill {{ 'pill-blue' if u.role == 'MANAGER' else 'pill-gray' }}">{{ 'Quản lý' if u.role == 'MANAGER' else 'Cư dân' }}</span></td>
+        <td>{{ u.email or '—' }}</td>
+        <td><span class="status-pill {{ 'pill-green' if u.is_active else 'pill-red' }}">{{ 'Đang hoạt động' if u.is_active else 'Đã khóa' }}</span></td>
+        <td>{{ u.created_at.strftime('%d/%m/%Y %H:%M') if u.created_at else '—' }}</td>
+        <td><div class="user-actions">
+          <form method="post" action="{{ url_for('toggle_user', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small {{ 'btn-danger' if u.is_active else 'btn-success' }}" type="submit" {% if u.id == current_user.id %}disabled title="Không thể tự khóa tài khoản đang dùng"{% endif %}>{{ 'Khóa' if u.is_active else 'Mở khóa' }}</button>
+          </form>
+          <details class="password-editor">
+            <summary class="btn btn-small btn-secondary">Đổi mật khẩu</summary>
+            <form method="post" action="{{ url_for('reset_user_password', user_id=u.id) }}" class="password-editor-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label>Mật khẩu mới<input type="password" name="new_password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label>
+              <label>Nhập lại mật khẩu<input type="password" name="confirm_password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+              <button class="btn btn-primary btn-small" type="submit">Lưu mật khẩu</button>
+            </form>
+          </details>
+          <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Bạn chắc chắn muốn xóa tài khoản {{ u.username|e }}? Hành động này không thể hoàn tác.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small btn-danger" type="submit" {% if u.id == current_user.id %}disabled title="Không thể xóa tài khoản đang đăng nhập"{% endif %}>Xóa</button>
+          </form>
+        </div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="empty-cell">Chưa có tài khoản.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

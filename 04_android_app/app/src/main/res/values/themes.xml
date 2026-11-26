@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SmartPump" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#1878F3</item>
+        <item name="colorPrimaryDark">#101E31</item>
+        <item name="colorAccent">#1878F3</item>
+    </style>
+</resources>

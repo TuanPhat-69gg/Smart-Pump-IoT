@@ -1,0 +1,1 @@
+-keepclassmembers class com.smartpump.iot.MainActivity$AndroidJsBridge { *; }

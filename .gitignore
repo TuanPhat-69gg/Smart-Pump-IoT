@@ -1,0 +1,29 @@
+# Biến môi trường & thông tin nhạy cảm
+.env
+*.env
+!.env.example
+*.jks
+*.keystore
+
+# Python / Flask
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Android Studio
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Node-RED / Node.js
+node_modules/
+
+# Log & rác hệ điều hành
+*.log
+log_bom.txt
+.DS_Store
+Thumbs.db

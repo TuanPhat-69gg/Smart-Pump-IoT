@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Cấu hình · Smart Pump{% endblock %}
+{% block page_heading %}Ngưỡng &amp; Failsafe{% endblock %}
+{% block content %}
+<p class="subheading">Chỉ Manager được thay đổi cấu hình. Giá trị được lưu trong hệ thống và tự động đồng bộ xuống thiết bị.</p>
+<section class="panel settings-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Cấu hình tự động</h2>
+      <p>Thiết lập ngưỡng mực nước bật/tắt bơm và thời gian chạy tối đa an toàn.</p>
+    </div>
+  </div>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Ngưỡng bật bơm (%)
+      <input type="number" name="threshold_on_percent" min="1" max="100" required value="{{ settings.threshold_on_percent }}">
+      <small>Bơm tự động có thể bật khi mực nước đạt ngưỡng này.</small>
+    </label>
+    <label>Ngưỡng tắt bơm (%)
+      <input type="number" name="threshold_off_percent" min="0" max="99" required value="{{ settings.threshold_off_percent }}">
+      <small>Phải thấp hơn ngưỡng bật.</small>
+    </label>
+    <label>Failsafe — thời gian chạy tối đa (giây)
+      <input type="number" name="max_runtime_sec" min="1" max="86400" required value="{{ settings.max_runtime_sec }}">
+      <small>Thiết bị sẽ tự ngắt bơm để làm mát khi chạy quá thời gian này.</small>
+    </label>
+    <button class="btn btn-primary" type="submit">Lưu và gửi cấu hình</button>
+  </form>
+</section>
+{% endblock %}

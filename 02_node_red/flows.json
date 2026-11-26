@@ -1,0 +1,1087 @@
+[
+    {
+        "id": "e6b06c279947c2bb",
+        "type": "tab",
+        "label": "Middleware / Automation Engine",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "eb30c05d5c23f28b",
+        "type": "tab",
+        "label": "Dashboard",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "1ce0a79525fb3906",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.emqx.io",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "1cfc13c38967d4f9",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-dark",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": true,
+                "reset": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#097479",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": true,
+                "reset": false
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#097479",
+                    "value": "#097479",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#097479",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#111111",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#333333",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#0eb8c0",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#555555",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#333333",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#eeeeee",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#097479",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#333333",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "light"
+            }
+        },
+        "site": {
+            "name": "Node-RED Dashboard",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "8e1fcd98a788a034",
+        "type": "ui_tab",
+        "name": "Trạm 1 — Giám sát",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "4da60e0e284bcd93",
+        "type": "ui_group",
+        "name": "Giám Sát Mực Nước & Thời Tiết",
+        "tab": "8e1fcd98a788a034",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "3c465df92971ad67",
+        "type": "ui_group",
+        "name": "Điều Khiển Thủ Công",
+        "tab": "4cd704f1c3919dd0",
+        "order": 4,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "197fdd422f55388a",
+        "type": "ui_group",
+        "name": "Cấu Hình Ngưỡng & Failsafe",
+        "tab": "71288437e472760b",
+        "order": 3,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ece33e6b27232332",
+        "type": "ui_spacer",
+        "z": "e6b06c279947c2bb",
+        "name": "spacer",
+        "group": "4da60e0e284bcd93",
+        "order": 2,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "id": "4cd704f1c3919dd0",
+        "type": "ui_tab",
+        "name": "Trạm 2 — Điều khiển",
+        "icon": "dashboard",
+        "order": 2,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "71288437e472760b",
+        "type": "ui_tab",
+        "name": "Trạm 3 — Cấu hình an toàn",
+        "icon": "dashboard",
+        "order": 3,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "5fc7e6eebe02b23c",
+        "type": "mqtt in",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/sensor/level",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "18768a432683115a"
+            ]
+        ]
+    },
+    {
+        "id": "18768a432683115a",
+        "type": "debug",
+        "z": "e6b06c279947c2bb",
+        "name": "debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 530,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "525b286442ecc6f0",
+        "type": "mqtt in",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/sensor/rain",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 220,
+        "wires": [
+            [
+                "18768a432683115a"
+            ]
+        ]
+    },
+    {
+        "id": "7b2cd9a1daf62803",
+        "type": "mqtt in",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/sensor/status",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 300,
+        "wires": [
+            [
+                "18768a432683115a"
+            ]
+        ]
+    },
+    {
+        "id": "56edf4f6496516bc",
+        "type": "mqtt in",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/pump/state",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 380,
+        "wires": [
+            [
+                "18768a432683115a"
+            ]
+        ]
+    },
+    {
+        "id": "26363708219e7af6",
+        "type": "mqtt in",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/alert/status",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 280,
+        "y": 480,
+        "wires": [
+            [
+                "e94cae1efe288a10"
+            ]
+        ]
+    },
+    {
+        "id": "e94cae1efe288a10",
+        "type": "function",
+        "z": "e6b06c279947c2bb",
+        "name": "Đóng gói Log Sự cố",
+        "func": "// Lấy mã lỗi từ payload của MQTT\nvar error = msg.payload.error || \"LỖI_KHÔNG_XÁC_ĐỊNH\";\n\n// Lấy thời gian thực tại hệ thống\nvar time = new Date().toLocaleString(\"vi-VN\");\n\n// Đóng gói thành 1 dòng text hoàn chỉnh, có ký tự \\r\\n để tự động xuống dòng\nmsg.payload = \"[\" + time + \"] LỖI HỆ THỐNG: Cảnh báo \" + error + \"\\r\\n\";\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 360,
+        "wires": [
+            [
+                "f0ba39b3282496a5"
+            ]
+        ]
+    },
+    {
+        "id": "f0ba39b3282496a5",
+        "type": "file",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "filename": "C:\\Temp\\log_bom.txt",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 760,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7a9d3d055680991e",
+        "type": "mqtt out",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/pump/command",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 1100,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "64a32bd2b0e416ab",
+        "type": "mqtt out",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/config/threshold",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 1100,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "8634d7a7526645aa",
+        "type": "mqtt out",
+        "z": "e6b06c279947c2bb",
+        "name": "",
+        "topic": "sump/config/timeout",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 1120,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "ffead5d7a81933cd",
+        "type": "inject",
+        "z": "e6b06c279947c2bb",
+        "name": "Nút Ép Chạy",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"action\": \"FORCE_START\"}",
+        "payloadType": "json",
+        "x": 770,
+        "y": 460,
+        "wires": [
+            [
+                "7a9d3d055680991e"
+            ]
+        ]
+    },
+    {
+        "id": "e1e3c75749193592",
+        "type": "inject",
+        "z": "e6b06c279947c2bb",
+        "name": "Nút Khóa Dừng",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"action\": \"FORCE_STOP\"}",
+        "payloadType": "json",
+        "x": 780,
+        "y": 560,
+        "wires": [
+            [
+                "7a9d3d055680991e"
+            ]
+        ]
+    },
+    {
+        "id": "1d3c39add247b809",
+        "type": "inject",
+        "z": "e6b06c279947c2bb",
+        "name": "Nút Tự động",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"action\": \"AUTO\"}",
+        "payloadType": "json",
+        "x": 770,
+        "y": 660,
+        "wires": [
+            [
+                "7a9d3d055680991e"
+            ]
+        ]
+    },
+    {
+        "id": "a9cc61da1ae3eda1",
+        "type": "inject",
+        "z": "e6b06c279947c2bb",
+        "name": "Đổi Ngưỡng",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"on_percent\": 90, \"off_percent\": 15}",
+        "payloadType": "json",
+        "x": 770,
+        "y": 760,
+        "wires": [
+            [
+                "64a32bd2b0e416ab"
+            ]
+        ]
+    },
+    {
+        "id": "49654ea47f8e0234",
+        "type": "inject",
+        "z": "e6b06c279947c2bb",
+        "name": "Đổi Failsafe",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"max_runtime_sec\": 45}",
+        "payloadType": "json",
+        "x": 770,
+        "y": 880,
+        "wires": [
+            [
+                "8634d7a7526645aa"
+            ]
+        ]
+    },
+    {
+        "id": "2356153a54986c52",
+        "type": "mqtt in",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "topic": "sump/sensor/level",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 160,
+        "wires": [
+            [
+                "fa6894c3c273a9ae"
+            ]
+        ]
+    },
+    {
+        "id": "fa6894c3c273a9ae",
+        "type": "change",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.water_level",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 500,
+        "y": 200,
+        "wires": [
+            [
+                "e029de1865c62f3f",
+                "ecec4a1ec0e9b98b"
+            ]
+        ]
+    },
+    {
+        "id": "e029de1865c62f3f",
+        "type": "ui_gauge",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "group": "4da60e0e284bcd93",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Mực Nước Hầm (%)",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "100",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 880,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "ecec4a1ec0e9b98b",
+        "type": "ui_chart",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "group": "4da60e0e284bcd93",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "label": "Đồ Thị Mực Nước Theo Thời Gian",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 940,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1384287128ae643f",
+        "type": "ui_button",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "group": "3c465df92971ad67",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "ÉP BẬT BƠM",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "{\"action\": \"FORCE_START\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 140,
+        "y": 340,
+        "wires": [
+            [
+                "eaabc5a43037cf24"
+            ]
+        ]
+    },
+    {
+        "id": "6502d0eef0889c8f",
+        "type": "ui_button",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "group": "3c465df92971ad67",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "DỪNG KHẨN CẤP",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "{\"action\": \"FORCE_STOP\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "eaabc5a43037cf24"
+            ]
+        ]
+    },
+    {
+        "id": "04fcb4f6fae03bc9",
+        "type": "ui_button",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "group": "3c465df92971ad67",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "label": "TRỞ VỀ AUTO",
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "{\"action\": \"AUTO\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 140,
+        "y": 460,
+        "wires": [
+            [
+                "eaabc5a43037cf24"
+            ]
+        ]
+    },
+    {
+        "id": "eaabc5a43037cf24",
+        "type": "mqtt out",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "topic": "sump/pump/command",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 460,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "4075095567861ab8",
+        "type": "ui_slider",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "label": "Thời Gian Failsafe (Giây)",
+        "tooltip": "",
+        "group": "197fdd422f55388a",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "topic",
+        "topicType": "msg",
+        "min": "10",
+        "max": "60",
+        "step": 1,
+        "className": "",
+        "x": 190,
+        "y": 760,
+        "wires": [
+            [
+                "670348a8feb189e1"
+            ]
+        ]
+    },
+    {
+        "id": "670348a8feb189e1",
+        "type": "function",
+        "z": "eb30c05d5c23f28b",
+        "name": "Đóng gói JSON Timeout",
+        "func": "msg.payload = { \"max_runtime_sec\": msg.payload };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 760,
+        "wires": [
+            [
+                "b4a85d4d49ee6899"
+            ]
+        ]
+    },
+    {
+        "id": "b4a85d4d49ee6899",
+        "type": "mqtt out",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "topic": "sump/config/timeout",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 820,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "a0624f0f9e276f1d",
+        "type": "ui_slider",
+        "z": "eb30c05d5c23f28b",
+        "name": "Ngưỡng Bật Bơm",
+        "label": "Ngưỡng Bật Bơm (Ngập %)",
+        "tooltip": "",
+        "group": "197fdd422f55388a",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "on_percent",
+        "topicType": "str",
+        "min": "50",
+        "max": "100",
+        "step": "5",
+        "className": "",
+        "x": 150,
+        "y": 840,
+        "wires": [
+            [
+                "6ef1efe4d5866ff0"
+            ]
+        ]
+    },
+    {
+        "id": "7119e28015eef78a",
+        "type": "ui_slider",
+        "z": "eb30c05d5c23f28b",
+        "name": "Ngưỡng Tắt Bơm",
+        "label": "Ngưỡng Tắt Bơm (Cạn %)",
+        "tooltip": "",
+        "group": "197fdd422f55388a",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "outs": "end",
+        "topic": "off_percent",
+        "topicType": "str",
+        "min": "0",
+        "max": "40",
+        "step": "5",
+        "className": "",
+        "x": 150,
+        "y": 900,
+        "wires": [
+            [
+                "6ef1efe4d5866ff0"
+            ]
+        ]
+    },
+    {
+        "id": "6ef1efe4d5866ff0",
+        "type": "function",
+        "z": "eb30c05d5c23f28b",
+        "name": "Đóng gói JSON Ngưỡng",
+        "func": "// Lưu giá trị vào biến cục bộ\nif (msg.topic === 'on_percent') {\n    flow.set('on_percent', msg.payload);\n} else if (msg.topic === 'off_percent') {\n    flow.set('off_percent', msg.payload);\n}\n\n// Lấy giá trị (mặc định 80% bật, 20% tắt nếu chưa kéo)\nlet on_val = flow.get('on_percent') || 80;\nlet off_val = flow.get('off_percent') || 20;\n\n// Xuất ra JSON gửi xuống ESP32\nmsg.payload = {\n    \"on_percent\": on_val,\n    \"off_percent\": off_val\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 860,
+        "wires": [
+            [
+                "1e0c4caa66e46809"
+            ]
+        ]
+    },
+    {
+        "id": "1e0c4caa66e46809",
+        "type": "mqtt out",
+        "z": "eb30c05d5c23f28b",
+        "name": "Gửi cấu hình Ngưỡng",
+        "topic": "sump/config/threshold",
+        "qos": "0",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1ce0a79525fb3906",
+        "x": 650,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "e15e6a8996ab43ee",
+        "type": "mqtt in",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "topic": "sump/sensor/rain",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 560,
+        "wires": [
+            [
+                "487be5e65388460d"
+            ]
+        ]
+    },
+    {
+        "id": "487be5e65388460d",
+        "type": "function",
+        "z": "eb30c05d5c23f28b",
+        "name": "Chuẩn hóa trạng thái mưa",
+        "func": "// Chuẩn hóa dữ liệu mưa nhận từ MQTT để hiển thị trên Dashboard.\nlet p = msg.payload;\nif (typeof p === 'string') {\n    const s = p.trim();\n    if (s.startsWith('{') || s.startsWith('[')) {\n        try { p = JSON.parse(s); } catch (e) { /* giữ nguyên chuỗi */ }\n    }\n}\nlet weather = '';\nlet raw = null;\nif (p && typeof p === 'object' && !Array.isArray(p)) {\n    weather = p.weather ?? p.rain_status ?? p.status ?? p.state ?? '';\n    raw = p.rain_value ?? p.raw ?? p.adc ?? p.value ?? p.rain ?? null;\n} else if (typeof p === 'number') {\n    raw = p;\n} else if (typeof p === 'string') {\n    weather = p;\n}\n// Một số payload dùng thuộc tính rain để chứa tên trạng thái thay vì giá trị ADC.\nif (!weather && raw !== null && raw !== '' && !Number.isFinite(Number(raw))) {\n    weather = String(raw);\n    raw = null;\n}\nif (weather) {\n    const key = String(weather).trim().toUpperCase().replace(/[ -]+/g, '_');\n    const labels = { 'KHONG_MUA': 'Không mưa', 'MUA_NHO': 'Mưa nhỏ', 'MUA_TO': 'Mưa to', 'NO_RAIN': 'Không mưa', 'LIGHT_RAIN': 'Mưa nhỏ', 'HEAVY_RAIN': 'Mưa to' };\n    msg.payload = labels[key] || String(weather);\n    if (raw !== null && raw !== '' && Number.isFinite(Number(raw))) msg.payload += ' · ADC ' + Number(raw);\n} else if (raw !== null && raw !== '' && Number.isFinite(Number(raw))) {\n    const v = Number(raw);\n    const label = v > 3000 ? 'Không mưa' : (v >= 1000 ? 'Mưa nhỏ' : 'Mưa to');\n    msg.payload = label + ' · ADC ' + v;\n} else {\n    msg.payload = 'Đã nhận dữ liệu mưa';\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 560,
+        "wires": [
+            [
+                "902ea984ad932505"
+            ]
+        ]
+    },
+    {
+        "id": "902ea984ad932505",
+        "type": "ui_text",
+        "z": "eb30c05d5c23f28b",
+        "group": "4da60e0e284bcd93",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "name": "Trạng thái mưa",
+        "label": "Trạng thái mưa",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#eeeeee",
+        "x": 710,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "01097c98058730ef",
+        "type": "mqtt in",
+        "z": "eb30c05d5c23f28b",
+        "name": "",
+        "topic": "sump/pump/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "1ce0a79525fb3906",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 640,
+        "wires": [
+            [
+                "6e39756793821521"
+            ]
+        ]
+    },
+    {
+        "id": "6e39756793821521",
+        "type": "function",
+        "z": "eb30c05d5c23f28b",
+        "name": "Chuẩn hóa trạng thái bơm",
+        "func": "// Chuẩn hóa trạng thái bơm từ topic sump/pump/state.\nlet p = msg.payload;\nif (typeof p === 'string') {\n    const s = p.trim();\n    if (s.startsWith('{') || s.startsWith('[')) {\n        try { p = JSON.parse(s); } catch (e) { /* giữ nguyên chuỗi */ }\n    }\n}\nlet status = '';\nlet mode = '';\nif (p && typeof p === 'object' && !Array.isArray(p)) {\n    status = p.status ?? p.state ?? p.pump_status ?? p.pump ?? '';\n    mode = p.mode ?? p.control_mode ?? '';\n} else if (typeof p === 'string' || typeof p === 'number' || typeof p === 'boolean') {\n    status = String(p);\n}\nif (status !== '') {\n    let s = String(status).trim();\n    const upper = s.toUpperCase();\n    if (['ON', 'RUNNING', 'TRUE', '1', 'BẬT', 'ĐANG CHẠY'].includes(upper)) s = 'ĐANG CHẠY (ON)';\n    else if (['OFF', 'STOPPED', 'FALSE', '0', 'TẮT', 'ĐANG DỪNG'].includes(upper)) s = 'ĐANG DỪNG (OFF)';\n    msg.payload = 'Bơm ' + s + (mode ? ' · Chế độ: ' + String(mode).toUpperCase() : '');\n} else {\n    msg.payload = 'Chưa có dữ liệu trạng thái bơm';\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 640,
+        "wires": [
+            [
+                "2c26f434d13b786a"
+            ]
+        ]
+    },
+    {
+        "id": "2c26f434d13b786a",
+        "type": "ui_text",
+        "z": "eb30c05d5c23f28b",
+        "group": "4da60e0e284bcd93",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "name": "Trạng thái máy bơm",
+        "label": "Trạng thái máy bơm",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#eeeeee",
+        "x": 710,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "b660f49b8599d27d",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

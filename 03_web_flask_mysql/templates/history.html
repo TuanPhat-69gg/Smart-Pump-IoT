@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Lịch sử · Smart Pump{% endblock %}
+{% block page_heading %}Lịch sử hệ thống{% endblock %}
+{% block content %}
+<p class="subheading">Theo dõi thời điểm máy bơm bắt đầu chạy, dừng lại và tổng thời gian vận hành. Các log MQTT/cảm biến thử nghiệm được tách khỏi trang này.</p>
+<section class="history-summary-grid">
+  <article class="history-summary-card"><span>Số phiên bơm</span><strong>{{ summary.total or 0 }}</strong><small>{% if selected_date %}Trong ngày đã chọn{% else %}Tất cả dữ liệu đã ghi nhận{% endif %}</small></article>
+  <article class="history-summary-card"><span>Đang chạy</span><strong>{{ summary.running or 0 }}</strong><small>Phiên chưa có thời điểm kết thúc</small></article>
+  <article class="history-summary-card"><span>Tổng thời gian chạy</span><strong>{% set seconds = summary.total_seconds or 0 %}{% if seconds >= 3600 %}{{ (seconds // 3600)|int }} giờ {{ ((seconds % 3600) // 60)|int }} phút{% elif seconds >= 60 %}{{ (seconds // 60)|int }} phút{% else %}{{ seconds|int }} giây{% endif %}</strong><small>Không tính phiên đang chạy chưa kết thúc</small></article>
+</section>
+<section class="panel history-panel">
+  <div class="panel-heading"><div><h2>Lịch sử bật / tắt máy bơm</h2><p>Chọn một ngày để xem các phiên vận hành trong ngày đó.</p></div></div>
+  <form class="history-filter" method="get" action="{{ url_for('history') }}">
+    <label for="history-date">Lọc theo ngày</label>
+    <input id="history-date" type="date" name="date" value="{{ selected_date }}" aria-label="Chọn ngày xem lịch sử">
+    <button class="btn btn-primary" type="submit">Xem lịch sử</button>
+    {% if selected_date %}<a class="btn btn-secondary" href="{{ url_for('history') }}">Xóa bộ lọc</a>{% endif %}
+  </form>
+  {% if selected_date %}<p class="history-filter-note">Đang xem ngày <strong>{{ selected_date }}</strong>.</p>{% endif %}
+  <div class="table-wrap"><table><thead><tr><th>Bật bơm lúc</th><th>Tắt bơm lúc</th><th>Thời gian chạy</th><th>Chế độ</th><th>Lý do</th><th>Người thao tác</th></tr></thead><tbody>
+  {% for e in pump_events %}
+    <tr>
+      <td><strong>{{ e.started_at.strftime('%d/%m/%Y %H:%M:%S') if e.started_at else '—' }}</strong></td>
+      <td>{% if e.ended_at %}{{ e.ended_at.strftime('%d/%m/%Y %H:%M:%S') }}{% else %}<span class="status-pill pill-green">Đang chạy</span>{% endif %}</td>
+      <td>{% if e.duration_seconds is not none %}{% if e.duration_seconds >= 3600 %}{{ (e.duration_seconds // 3600)|int }} giờ {{ ((e.duration_seconds % 3600) // 60)|int }} phút{% elif e.duration_seconds >= 60 %}{{ (e.duration_seconds // 60)|int }} phút {{ (e.duration_seconds % 60)|int }} giây{% else %}{{ e.duration_seconds }} giây{% endif %}{% elif not e.ended_at %}Chưa kết thúc{% else %}—{% endif %}</td>
+      <td>{{ 'Tự động' if e.mode == 'AUTO' else 'Thủ công' if e.mode == 'MANUAL' else e.mode }}</td>
+      <td>{{ {'AUTO_THRESHOLD':'Đạt ngưỡng tự động','MANUAL_START':'Bật thủ công','ABNORMAL_FLOOD_PIPE_BURST':'Cảnh báo bất thường','UNKNOWN':'Chưa xác định'}.get(e.reason, e.reason or 'Chưa xác định') }}</td>
+      <td>{{ e.username or ('Hệ thống' if e.source in ['MQTT','SYSTEM'] else e.source or '—') }}</td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="empty-cell">{% if selected_date %}Không có phiên bật bơm nào được ghi nhận trong ngày này.{% else %}Chưa có phiên vận hành bơm được ghi nhận.{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="history-footnote">Lịch sử được ghi nhận khi Web nhận trạng thái bơm ON/OFF qua MQTT. Nếu thiết bị chưa gửi trạng thái phản hồi, thời điểm bật/tắt có thể chưa đầy đủ.</p>
+</section>
+{% if current_user.role == 'MANAGER' %}
+<section class="panel history-panel" style="margin-top:18px;">
+  <div class="panel-heading">
+    <div>
+      <h2>Lịch sử mất kết nối &amp; khôi phục (Keep-Alive)</h2>
+      <p>Chỉ hiển thị cho Manager · Ghi nhận các lần mất kết nối và khôi phục của MQTT Broker và ESP32 (không gửi email).</p>
+    </div>
+    <span class="manager-only">MANAGER</span>
+  </div>
+  <p class="history-filter-note">
+    Tổng sự kiện: <strong>{{ connection_summary.total or 0 }}</strong> ·
+    Mất kết nối: <strong>{{ connection_summary.offline_count or 0 }}</strong> ·
+    Khôi phục / Online: <strong>{{ connection_summary.online_count or 0 }}</strong>
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Thời điểm</th>
+          <th>Thành phần</th>
+          <th>Trạng thái</th>
+          <th>Thời gian gián đoạn</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in connection_events %}
+        <tr>
+          <td><strong>{{ c.occurred_at.strftime('%d/%m/%Y %H:%M:%S') if c.occurred_at else '—' }}</strong></td>
+          <td>{{ 'Thiết bị ESP32' if c.component == 'ESP32' else 'MQTT Broker' }}</td>
+          <td>
+            <span class="status-pill {{ 'pill-green' if c.event_type == 'ONLINE' else 'pill-red' }}">
+              {{ 'Khôi phục (ONLINE)' if c.event_type == 'ONLINE' and c.downtime_seconds is not none else ('ONLINE' if c.event_type == 'ONLINE' else 'Mất kết nối (OFFLINE)') }}
+            </span>
+          </td>
+          <td>
+            {% if c.downtime_seconds is not none %}
+              {% if c.downtime_seconds >= 3600 %}{{ (c.downtime_seconds // 3600)|int }} giờ {{ ((c.downtime_seconds % 3600) // 60)|int }} phút{% elif c.downtime_seconds >= 60 %}{{ (c.downtime_seconds // 60)|int }} phút {{ (c.downtime_seconds % 60)|int }} giây{% else %}{{ c.downtime_seconds }} giây{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ c.details or '—' }}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="5" class="empty-cell">{% if selected_date %}Không có sự kiện mất kết nối hoặc khôi phục nào trong ngày này.{% else %}Chưa ghi nhận sự kiện mất kết nối hoặc khôi phục nào.{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

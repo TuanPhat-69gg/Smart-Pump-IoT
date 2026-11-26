@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Dự báo thời tiết · Smart Pump{% endblock %}
+{% block page_heading %}Dự báo thời tiết{% endblock %}
+{% block content %}
+<p class="subheading">Chọn tỉnh/thành phố để xem thời tiết hiện tại và dự báo 7 ngày. Dữ liệu chỉ phục vụ tham khảo, không điều khiển máy bơm.</p>
+<section class="panel weather-panel" id="weatherForecastPanel">
+  <div class="panel-heading weather-heading">
+    <div><h2 id="weatherTitle">Dự báo thời tiết · TP. Hồ Chí Minh</h2><p>Dự báo 7 ngày từ Open-Meteo · Chỉ tham khảo, không điều khiển bơm</p></div>
+    <button type="button" class="btn btn-secondary weather-refresh" id="weatherRefresh">Cập nhật dự báo</button>
+  </div>
+  <div class="weather-location-picker">
+    <label for="weatherProvince">Chọn tỉnh/thành phố</label>
+    <select id="weatherProvince" class="form-control" aria-label="Chọn tỉnh thành để xem dự báo">
+      <option>An Giang</option><option>Bắc Ninh</option><option>Cà Mau</option><option>Cần Thơ</option>
+      <option>Cao Bằng</option><option>Đà Nẵng</option><option>Đắk Lắk</option><option>Điện Biên</option>
+      <option>Đồng Nai</option><option>Đồng Tháp</option><option>Gia Lai</option><option>Hà Nội</option>
+      <option>Hà Tĩnh</option><option>Hải Phòng</option><option>Huế</option><option>Hưng Yên</option>
+      <option>Khánh Hòa</option><option>Lai Châu</option><option>Lâm Đồng</option><option>Lạng Sơn</option>
+      <option>Lào Cai</option><option>Nghệ An</option><option>Ninh Bình</option><option>Phú Thọ</option>
+      <option>Quảng Ngãi</option><option>Quảng Ninh</option><option>Quảng Trị</option><option>Sơn La</option>
+      <option>Tây Ninh</option><option>Thái Nguyên</option><option>Thanh Hóa</option>
+      <option value="TP. Hồ Chí Minh" selected>TP. Hồ Chí Minh</option><option>Tuyên Quang</option><option>Vĩnh Long</option>
+    </select>
+    <p>Danh sách gồm 34 tỉnh/thành phố; dự báo được lấy theo tọa độ đại diện của khu vực.</p>
+  </div>
+  <div id="weatherStatus" class="weather-status" role="status">Đang tải dự báo thời tiết…</div>
+  <div id="weatherCurrent" class="weather-current" hidden></div>
+  <div id="weatherForecast" class="weather-forecast" aria-live="polite"></div>
+  <div class="weather-footer"><span id="weatherUpdatedAt">Chưa cập nhật</span><span>Nguồn: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Dữ liệu theo giấy phép CC BY 4.0</span></div>
+</section>
+<script>
+(() => {
+  const statusEl = document.getElementById('weatherStatus');
+  const currentEl = document.getElementById('weatherCurrent');
+  const forecastEl = document.getElementById('weatherForecast');
+  const updatedEl = document.getElementById('weatherUpdatedAt');
+  const refreshBtn = document.getElementById('weatherRefresh');
+  const provinceEl = document.getElementById('weatherProvince');
+  const titleEl = document.getElementById('weatherTitle');
+  if (!statusEl || !currentEl || !forecastEl) return;
+
+  const weatherInfo = code => {
+    const c = Number(code);
+    if (c === 0) return ['Trời quang', 'Trời quang'];
+    if ([1, 2].includes(c)) return ['Ít mây', 'Ít mây'];
+    if (c === 3) return ['Nhiều mây', 'Nhiều mây'];
+    if ([45, 48].includes(c)) return ['Sương mù', 'Sương mù'];
+    if ([51, 53, 55, 56, 57].includes(c)) return ['Mưa phùn', 'Mưa phùn'];
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(c)) return ['Có mưa', 'Có mưa'];
+    if ([71, 73, 75, 77, 85, 86].includes(c)) return ['Tuyết', 'Tuyết'];
+    if ([95, 96, 99].includes(c)) return ['Dông', 'Dông'];
+    return ['Chưa rõ', 'Chưa rõ'];
+  };
+  const fmt = (v, suffix = '') => v === null || v === undefined || v === '' ? '—' : `${Math.round(Number(v) * 10) / 10}${suffix}`;
+  const dayName = date => {
+    const d = new Date(`${date}T12:00:00+07:00`);
+    return d.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  };
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  async function loadWeather() {
+    refreshBtn.disabled = true;
+    statusEl.hidden = false;
+    statusEl.textContent = 'Đang tải dự báo thời tiết…';
+    statusEl.className = 'weather-status';
+    try {
+      const selectedProvince = provinceEl.value;
+      const response = await fetch(`/api/weather?province=${encodeURIComponent(selectedProvince)}`, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Không tải được dữ liệu thời tiết.');
+      titleEl.textContent = `Dự báo thời tiết · ${data.location || selectedProvince}`;
+      const c = data.current || {};
+      const [icon, description] = weatherInfo(c.weather_code);
+      currentEl.replaceChildren();
+      const main = make('div', 'weather-current-main');
+      main.append(make('div', 'weather-icon-large', icon), make('div', 'weather-current-temp', fmt(c.temperature, '°C')),
+        make('div', 'weather-current-desc', description));
+      const metrics = make('div', 'weather-metrics');
+      [['Cảm giác như', fmt(c.apparent_temperature, '°C')], ['Độ ẩm', fmt(c.humidity, '%')], ['Lượng mưa hiện tại', fmt(c.precipitation, ' mm')], ['Gió', fmt(c.wind_speed, ' km/h')]].forEach(([label, value]) => {
+        const item = make('div', 'weather-metric'); item.append(make('span', '', label), make('strong', '', value)); metrics.append(item);
+      });
+      currentEl.append(main, metrics);
+      currentEl.hidden = false;
+      forecastEl.replaceChildren();
+      (data.forecast || []).forEach(day => {
+        const [dayIcon, dayDesc] = weatherInfo(day.weather_code);
+        const card = make('article', 'weather-day');
+        card.append(make('div', 'weather-day-date', dayName(day.date)), make('div', 'weather-day-icon', dayIcon),
+          make('div', 'weather-day-desc', dayDesc), make('div', 'weather-day-temps', `${fmt(day.temperature_max, '°')} / ${fmt(day.temperature_min, '°')}`),
+          make('div', 'weather-day-rain', `Khả năng mưa: ${fmt(day.precipitation_probability_max, '%')}`),
+          make('div', 'weather-day-rain', `Lượng mưa: ${fmt(day.precipitation_sum, ' mm')}`));
+        forecastEl.append(card);
+      });
+      statusEl.hidden = true;
+      updatedEl.textContent = `Cập nhật: ${data.updated_at || '—'}${data.cached ? ' (dữ liệu lưu đệm)' : ''}`;
+    } catch (error) {
+      currentEl.hidden = true;
+      forecastEl.replaceChildren();
+      statusEl.hidden = false;
+      statusEl.className = 'weather-status weather-error';
+      statusEl.textContent = error.message || 'Không tải được dự báo thời tiết. Hãy thử lại sau.';
+      updatedEl.textContent = 'Chưa cập nhật';
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  }
+  refreshBtn.addEventListener('click', loadWeather);
+  provinceEl.addEventListener('change', loadWeather);
+  loadWeather();
+})();
+</script>
+{% endblock %}

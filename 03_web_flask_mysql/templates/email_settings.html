@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Cảnh báo Gmail · Smart Pump{% endblock %}
+{% block page_heading %}Cảnh báo qua Gmail{% endblock %}
+{% block content %}
+<p class="subheading">Quản lý danh sách email nhận cảnh báo và các loại thông báo tự động.</p>
+<section class="panel settings-panel">
+  <div class="panel-heading"><div><h2>{{ 'Sửa email nhận cảnh báo' if edit_recipient else 'Thêm email nhận cảnh báo' }}</h2><p>Có thể thêm nhiều địa chỉ, sửa, xóa hoặc tạm ngừng nhận.</p></div></div>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if edit_recipient %}<input type="hidden" name="recipient_id" value="{{ edit_recipient.id }}">{% endif %}
+    <label>Tên người nhận (không bắt buộc)<input type="text" name="display_name" maxlength="100" value="{{ edit_recipient.display_name or '' if edit_recipient else '' }}" placeholder="Ví dụ: Quản lý trạm bơm"></label>
+    <label>Địa chỉ Gmail/email<input required type="email" name="recipient_email" maxlength="254" value="{{ edit_recipient.email if edit_recipient else '' }}" placeholder="nguoinhan@gmail.com"><small>Địa chỉ email sẽ nhận thông báo khi hệ thống phát sinh cảnh báo.</small></label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit" name="action" value="{{ 'edit_recipient' if edit_recipient else 'add_recipient' }}">{{ 'Lưu thay đổi' if edit_recipient else 'Thêm email' }}</button>
+      {% if edit_recipient %}<a class="btn btn-secondary" href="{{ url_for('email_settings') }}">Hủy sửa</a>{% endif %}
+    </div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Danh sách email nhận cảnh báo</h2><p>{{ recipients|length }} địa chỉ đã lưu. Chỉ địa chỉ đang bật mới nhận cảnh báo.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Tên</th><th>Email</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+  {% for r in recipients %}<tr>
+    <td>{{ r.display_name or '—' }}</td><td>{{ r.email }}</td>
+    <td><span class="status-pill {{ 'pill-green' if r.is_active else 'pill-gray' }}">{{ 'Đang nhận' if r.is_active else 'Đã tạm ngừng' }}</span></td>
+    <td><div class="control-actions">
+      <a class="btn btn-secondary btn-small" href="{{ url_for('email_settings', edit=r.id) }}">Sửa</a>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="recipient_id" value="{{ r.id }}"><button class="btn btn-secondary btn-small" name="action" value="toggle_recipient">{{ 'Tạm ngừng' if r.is_active else 'Bật lại' }}</button></form>
+      <form method="post" onsubmit="return confirm('Bạn chắc chắn muốn xóa email này khỏi danh sách?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="recipient_id" value="{{ r.id }}"><button class="btn btn-danger btn-small" name="action" value="delete_recipient">Xóa</button></form>
+    </div></td>
+  </tr>{% else %}<tr><td colspan="4" class="empty-cell">Chưa có email nhận. Hãy thêm ít nhất một địa chỉ ở phía trên.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Cấu hình chung cảnh báo</h2><p>Áp dụng cho tất cả email đang bật trong danh sách.</p></div></div>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="check-row"><input type="checkbox" name="enabled" {% if email_settings.enabled %}checked{% endif %}> Bật gửi email cảnh báo</label>
+    <div class="subsection-title">Loại cảnh báo muốn nhận</div>
+    <label class="check-row"><input type="checkbox" name="alert_water_level" {% if email_settings.alert_water_level %}checked{% endif %}> Mực nước đạt/vượt ngưỡng bật</label>
+    <label class="check-row"><input type="checkbox" name="alert_rain" {% if email_settings.alert_rain %}checked{% endif %}> Mưa to (chỉ gửi email, không điều khiển bơm)</label>
+    <label class="check-row"><input type="checkbox" name="alert_pump_error" {% if email_settings.alert_pump_error %}checked{% endif %}> Lỗi bơm / failsafe / cảnh báo bất thường</label>
+    <div class="form-actions"><button class="btn btn-primary" name="action" value="save_settings" type="submit">Lưu cấu hình</button><button class="btn btn-secondary" name="action" value="test_all" type="submit" onclick="return confirm('Gửi một email thử đến tất cả địa chỉ đang bật?')">Lưu và gửi email thử đến tất cả</button></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>10 email gần nhất</h2><p>Nhật ký gửi email cảnh báo</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Người nhận</th><th>Loại</th><th>Tiêu đề</th><th>Trạng thái</th><th>Lỗi</th></tr></thead><tbody>
+  {% for e in recent_emails %}<tr><td>{{ e.created_at.strftime('%d/%m/%Y %H:%M:%S') if e.created_at else '—' }}</td><td>{{ e.recipient_email }}</td><td>{{ e.alert_type }}</td><td>{{ e.subject }}</td><td><span class="status-pill {{ 'pill-green' if e.status == 'SUCCESS' else 'pill-red' }}">{{ e.status }}</span></td><td>{{ e.error_message or '—' }}</td></tr>{% else %}<tr><td colspan="6" class="empty-cell">Chưa gửi email nào.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

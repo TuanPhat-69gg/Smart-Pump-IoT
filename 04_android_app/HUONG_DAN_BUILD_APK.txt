@@ -1,0 +1,10 @@
+HƯỚNG DẪN BUILD FILE SmartPump.apk (CHẠY LOCAL + PUSH NOTIFICATION)
+====================================================================
+1. Cài Android Studio (nếu máy chưa có) -> Mở Android Studio -> chọn Open -> trỏ vào thư mục smart_pump_android.
+2. Chờ Android Studio tự đồng bộ Gradle lần đầu (cần có Internet để tải Android SDK 34).
+3. Trên thanh menu chọn: Build -> Build Bundle(s) / APK(s) -> Build APK(s).
+4. Khi góc dưới hiện "APK(s) generated successfully", bấm chữ "locate" để mở thư mục chứa file app-debug.apk.
+5. Đổi tên file app-debug.apk thành SmartPump.apk rồi chép vào thư mục:
+   layer4\static\downloads\SmartPump.apk
+6. Chạy web bằng file layer4\3_chay_web_lan.bat (để mở truy cập cho điện thoại trong cùng Wi-Fi).
+7. Trên Web bấm nút "Tải App Android (.APK)" ở góc trên bên phải -> quét mã QR bằng điện thoại để tải và cài đặt!
